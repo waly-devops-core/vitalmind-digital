@@ -88,3 +88,4 @@ function confirmarPedidoContraEntrega(ev) {
   cerrarModalCarrito();
 }
 document.addEventListener("DOMContentLoaded", iniciarTienda);
+
