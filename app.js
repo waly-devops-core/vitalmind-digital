@@ -1,110 +1,60 @@
-﻿const productos = [
-  { id:"ve-1", canal:"dropi-ve", pais:"Dropi Venezuela", cat:"Salud", nombre:"Capsulas Cortione 30 Capsulas", sku:"CORTIONE-30", prov:"Global Commerce", precio:"VES 22.120", stock:199, desc:"Fórmula natural 100% vegana de 30 cápsulas para equilibrio del cortisol, manejo del estrés y claridad mental diaria.", img:"https://unsplash.com" },
-  { id:"ve-2", canal:"dropi-ve", pais:"Dropi Venezuela", cat:"Salud", nombre:"Vexta Respiratory Care Spray 30 Ml", sku:"VEXTA-30ML", prov:"Global Commerce", precio:"VES 23.226", stock:200, desc:"Spray respiratorio de alivio rápido de 30 ml diseñado para despejar vías respiratorias y mejorar tu bienestar diario.", img:"https://unsplash.com" },
-  { id:"ve-3", canal:"dropi-ve", pais:"Dropi Venezuela", cat:"Salud", nombre:"Capsulas Blood Sugar 30 Capsulas", sku:"BSUGAR-30", prov:"Global Commerce", precio:"VES 23.226", stock:192, desc:"Complejo botánico activo de 30 cápsulas para acompañar el metabolismo saludable y la energía sostenida.", img:"https://unsplash.com" },
-  { id:"co-1", canal:"dropi-co", pais:"Dropi Colombia", cat:"Bienestar", nombre:"Producto Ganador Dropi Colombia (Demo Lista)", sku:"CO-WIN-01", prov:"Proveedor Verificado CO", precio:"$89.900 COP", stock:150, desc:"Espacio listo para sincronizar los productos ganadores seleccionados en tu cuenta Dropi Colombia.", img:"https://unsplash.com" },
-  { id:"cl-1", canal:"dropi-cl", pais:"Dropi Chile", cat:"Bienestar", nombre:"Producto Ganador Dropi Chile (Demo Lista)", sku:"CL-WIN-01", prov:"Proveedor Verificado CL", precio:"$24.990 CLP", stock:120, desc:"Espacio listo para sincronizar los productos ganadores seleccionados en tu cuenta Dropi Chile.", img:"https://unsplash.com" },
-  { id:"amz-1", canal:"amazon", pais:"Amazon Afiliados", cat:"Tecnología & Salud", nombre:"Smart Ring Monitor de Sueño y Estrés", sku:"AMZ-RING-01", prov:"Amazon Oficial", precio:"$49.99 USD", stock:99, desc:"Anillo inteligente ultraligero para monitorear fases de sueño, ritmo cardíaco y recuperación diaria.", img:"https://unsplash.com", urlExt:"https://amazon.com" }
-];
-const ebooks = [
-  { id:"eb-1", titulo:"eBook: Alimenta tu Mente y tu Cuerpo", precio:"$17 USD", desc:"Guía maestra de +8.000 palabras con protocolos de nutrición inteligente, neurobienestar y hábitos sostenibles.", bonos:"Incluye Planificador Semanal + Checklist Imprimible", img:"https://unsplash.com" },
-  { id:"eb-2", titulo:"eBook: Productividad Consciente con IA", precio:"$19 USD", desc:"Domina bloques de enfoque 80/20 y automatiza tus tareas diarias usando inteligencia artificial.", bonos:"Incluye Pack de Prompts + Plantilla Notion", img:"https://unsplash.com" }
-];
-let carrito = [];
-function renderCatalogo(canal, titulo) {
-  document.getElementById("vista-home").style.display = "none";
-  document.getElementById("vista-detalle").style.display = "none";
-  document.getElementById("vista-landing-eb").style.display = "none";
-  const v = document.getElementById("vista-catalogo");
-  v.style.display = "block";
-  document.getElementById("cat-titulo").innerText = titulo;
-  const lista = canal === "todos" ? productos : productos.filter(p => p.canal === canal);
-  document.getElementById("cat-grid").innerHTML = lista.map(p => `
-    <div class="box" style="display:flex;flex-direction:column;justify-content:space-between">
-      <div>
-        <img src="${p.img}" style="width:100%;height:190px;object-fit:cover;border-radius:10px;margin-bottom:12px">
-        <span style="font-size:.78rem;color:#38bdf8;font-weight:700">${p.pais} · ${p.cat} · Stock ${p.stock}</span>
-        <h3 style="margin:6px 0">${p.nombre}</h3>
-        <p style="font-size:.85rem;color:#94a3b8">Proveedor: ${p.prov}</p>
-        <div style="font-size:1.45rem;font-weight:900;color:#34d399;margin:10px 0">${p.precio}</div>
-      </div>
-      <div style="display:flex;gap:8px">
-        <button class="btn btn-out" style="flex:1;padding:10px" onclick="verDetalle('${p.id}')">Ver Producto</button>
-        <button class="btn btn-pri" style="flex:1;padding:10px" onclick="agregarCarrito('${p.id}')">+ Carrito</button>
-      </div>
-    </div>`).join("");
-  window.scrollTo(0,0);
+﻿const ESTADOS_VE = {"DISTRITO CAPITAL":["CARACAS"],"MIRANDA":["LOS TEQUES","GUARENAS","GUATIRE","CHARALLAVE","BARUTA","CHACAO","EL HATILLO"],"CARABOBO":["VALENCIA","NAGUANAGUA","SAN DIEGO","PUERTO CABELLO"],"ZULIA":["MARACAIBO","SAN FRANCISCO","CABIMAS"],"ARAGUA":["MARACAY","TURMERO","CAGUA","LA VICTORIA"],"LARA":["BARQUISIMETO","CABUDARE"],"ANZOATEGUI":["BARCELONA","PUERTO LA CRUZ","LECHERIA"],"BOLIVAR":["PUERTO ORDAZ","CIUDAD BOLIVAR"],"TACHIRA":["SAN CRISTOBAL"],"MERIDA":["MERIDA","EL VIGIA"],"MONAGAS":["MATURIN"],"SUCRE":["CUMANA"],"FALCON":["CORO","PUNTO FIJO"],"PORTUGUESA":["ACARIGUA","GUANARE"],"BARINAS":["BARINAS"],"NUEVA ESPARTA":["PORLAMAR","PAMPATAR"],"LA GUAIRA":["LA GUAIRA","MAIQUETIA"],"YARACUY":["SAN FELIPE"],"TRUJILLO":["VALERA"],"GUARICO":["SAN JUAN DE LOS MORROS"],"APURE":["SAN FERNANDO DE APURE"],"COJEDES":["SAN CARLOS"],"DELTA AMACURO":["TUCUPITA"],"AMAZONAS":["PUERTO AYACUCHO"]};
+const WA_CONSULTAS = "584120000000";
+let CATALOGO = [], CARRITO = JSON.parse(localStorage.getItem("vm_cart_v2") || "[]");
+const esc = s => String(s || "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const norm = s => String(s || "").toLowerCase().trim();
+
+async function iniciarTienda() {
+  try { const r = await fetch("./productos.json?v=" + Date.now()); CATALOGO = r.ok ? await r.json() : []; } catch(e) { CATALOGO = []; }
+  actualizarBadge(); poblarEstados();
+  const id = new URLSearchParams(location.search).get("producto");
+  const p = id && CATALOGO.find(x => norm(x.id) === norm(id));
+  p ? mostrarLanding(p) : renderCatalogo("");
 }
-function verDetalle(id) {
-  const p = productos.find(x => x.id === id);
-  document.getElementById("vista-home").style.display = "none";
-  document.getElementById("vista-catalogo").style.display = "none";
-  const d = document.getElementById("vista-detalle");
-  d.style.display = "block";
-  d.innerHTML = `<div class="wrap" style="padding:40px 20px">
-    <button class="btn btn-out" onclick="renderCatalogo('${p.canal}','${p.pais}')" style="margin-bottom:20px">← Volver a ${p.pais}</button>
-    <div class="hero" style="padding:20px 0">
-      <div class="box"><img src="${p.img}" style="width:100%;max-height:380px;object-fit:cover;border-radius:12px"></div>
-      <div class="box">
-        <span style="color:#38bdf8;font-weight:700">${p.pais} · SKU: ${p.sku}</span>
-        <h1 style="font-size:2rem;margin:10px 0">${p.nombre}</h1>
-        <p style="color:#94a3b8;margin-bottom:14px">${p.desc}</p>
-        <p style="font-size:.9rem">Proveedor: <strong>${p.prov}</strong> · Stock disponible: <strong style="color:#34d399">${p.stock} unidades</strong></p>
-        <div class="price" style="color:#34d399">${p.precio}</div>
-        <div style="display:flex;gap:12px;flex-wrap:wrap">
-          ${p.urlExt ? `<a href="${p.urlExt}" target="_blank" class="btn btn-gold">Comprar en Amazon →</a>` : `<button class="btn btn-gold" onclick="agregarCarrito('${p.id}');abrirCarrito()">🛒 Comprar Ahora (Contra Entrega)</button><button class="btn btn-pri" onclick="agregarCarrito('${p.id}')">+ Añadir y Seguir Comprando</button>`}
-        </div>
-      </div>
-    </div></div>`;
-  window.scrollTo(0,0);
+
+function renderCatalogo(filtro) {
+  const vl = document.getElementById("vista-landing-producto"), vh = document.getElementById("vista-principal"), g = document.getElementById("grid-productos-fisicos") || document.getElementById("catalog-grid");
+  if (vl) vl.style.display = "none"; if (vh) vh.style.display = "block"; if (!g) return;
+  const list = CATALOGO.filter(p => !filtro || norm(p.cat) === norm(filtro));
+  g.innerHTML = list.length ? list.map(p => `<article class="card"><img src="${esc(p.img)}" alt="${esc(p.nombre)}" style="width:100%;height:220px;object-fit:cover;border-radius:10px"><span class="badge">${esc(p.cat)} · Stock ${esc(p.stock)}</span><h3>${esc(p.nombre)}</h3><p style="color:var(--mut);font-size:.9rem">${esc((p.desc||"").slice(0,100))}</p><div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><strong style="font-size:1.3rem;color:#34d399">$${Number(p.precio).toFixed(2)} USD</strong><a href="?producto=${encodeURIComponent(p.id)}" class="btn btn-pri">Ver Producto →</a></div></article>`).join("") : `<div class="box"><p>No hay productos cargados en esta categoría aún.</p></div>`;
 }
-function verLandingEbook(id) {
-  const e = ebooks.find(x => x.id === id);
-  document.getElementById("vista-home").style.display = "none";
-  document.getElementById("vista-catalogo").style.display = "none";
-  const l = document.getElementById("vista-landing-eb");
-  l.style.display = "block";
-  l.innerHTML = `<div class="wrap" style="padding:40px 20px">
-    <button class="btn btn-out" onclick="volverInicio()" style="margin-bottom:20px">← Volver al Inicio</button>
-    <div class="hero" style="padding:20px 0">
-      <div class="box"><img src="${e.img}" style="width:100%;border-radius:12px"></div>
-      <div class="box gold-card">
-        <span style="color:#f59e0b;font-weight:800">HOTMART · ACCESO INMEDIATO</span>
-        <h1 style="font-size:2rem;margin:10px 0">${e.titulo}</h1>
-        <p style="color:#cbd5e1;margin-bottom:14px">${e.desc}</p>
-        <p style="color:#6ee7b7;font-weight:700;margin-bottom:14px">🎁 ${e.bonos}</p>
-        <div class="price">${e.precio}</div>
-        <a href="https://wa.me{encodeURIComponent('Hola VitalMind Digital, quiero adquirir en Hotmart: '+e.titulo)}" target="_blank" class="btn btn-gold" style="width:100%">💳 Ir al Pago Seguro en Hotmart →</a>
-      </div>
-    </div></div>`;
-  window.scrollTo(0,0);
+
+function mostrarLanding(p) {
+  document.title = p.nombre + " — VitalMind Digital";
+  const vh = document.getElementById("vista-principal");
+  let vl = document.getElementById("vista-landing-producto");
+  if (!vl) { vl = document.createElement("section"); vl.id = "vista-landing-producto"; document.body.insertBefore(vl, document.body.firstChild.nextSibling); }
+  if (vh) vh.style.display = "none";
+  vl.style.display = "block";
+  const msg = encodeURIComponent(`Hola VitalMind Digital, consulta sobre: ${p.nombre} (SKU: ${p.sku})`);
+  vl.innerHTML = `<div class="wrap" style="padding:28px 18px;max-width:1050px"><a href="./" class="btn btn-out" style="margin-bottom:18px;display:inline-block">← Volver al Catálogo</a><div class="box" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:26px"><div><img src="${esc(p.img)}" style="width:100%;border-radius:14px;max-height:420px;object-fit:cover"><div style="margin-top:10px"><span class="badge">✅ Stock: ${esc(p.stock)}</span> <span class="badge">🚚 ${esc(p.cat)}</span> <span class="badge">💵 Pago Contra Entrega</span></div></div><div><small style="color:var(--mut)">SKU: ${esc(p.sku)}</small><h1 style="margin:8px 0">${esc(p.nombre)}</h1><div style="font-size:2rem;font-weight:800;color:#34d399;margin:12px 0">$${Number(p.precio).toFixed(2)} USD</div><p style="line-height:1.6;white-space:pre-line;margin-bottom:20px">${esc(p.desc)}</p><button class="btn btn-pri" style="width:100%;padding:15px;font-size:1.1rem;margin-bottom:10px" onclick="comprarDirecto('${esc(p.id)}')">🛒 Comprar Ahora — Pago Contra Entrega</button><a href="https://wa.me{WA_CONSULTAS}?text=${msg}" target="_blank" rel="noopener noreferrer" class="btn btn-out" style="display:block;text-align:center">💬 Consultar por WhatsApp</a></div></div></div>`;
 }
-function agregarCarrito(id) {
-  const p = productos.find(x => x.id === id);
-  if(p.urlExt){ window.open(p.urlExt,"_blank"); return; }
-  carrito.push(p);
-  document.getElementById("cart-count").innerText = carrito.length;
-  abrirCarrito();
+
+function comprarDirecto(id) {
+  const p = CATALOGO.find(x => norm(x.id) === norm(id)); if (!p) return;
+  CARRITO = [{ id: p.id, sku: p.sku, nombre: p.nombre, precio: Number(p.precio), qty: 1 }];
+  localStorage.setItem("vm_cart_v2", JSON.stringify(CARRITO));
+  actualizarBadge(); abrirModalCarrito();
 }
-function abrirCarrito() { document.getElementById("cart-drawer").style.display = "block"; renderCarrito(); }
-function cerrarCarrito() { document.getElementById("cart-drawer").style.display = "none"; }
-function renderCarrito() {
-  const el = document.getElementById("cart-items");
-  if(!carrito.length){ el.innerHTML = "<p style='color:#94a3b8'>Tu carrito está vacío.</p>"; return; }
-  el.innerHTML = carrito.map((p,i)=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(148,163,184,.18)"><span>${p.nombre} (${p.precio})</span><button onclick="carrito.splice(${i},1);renderCarrito();document.getElementById('cart-count').innerText=carrito.length" style="background:none;border:none;color:#f87171;cursor:pointer">✕</button></div>`).join("");
+function actualizarBadge() { const b = document.getElementById("cart-count"); if (b) b.innerText = CARRITO.reduce((s, i) => s + i.qty, 0); }
+function poblarEstados() {
+  const se = document.getElementById("ord-estado"); if (!se) return;
+  se.innerHTML = `<option value="">Estado...</option>` + Object.keys(ESTADOS_VE).map(e => `<option value="${e}">${e}</option>`).join("");
+  se.onchange = () => { const sc = document.getElementById("ord-ciudad"); sc.innerHTML = `<option value="">Ciudad...</option>` + (ESTADOS_VE[se.value]||[]).map(c => `<option value="${c}">${c}</option>`).join(""); };
 }
-function enviarPedidoDropi() {
-  const nom = document.getElementById("c-nom").value || "Cliente";
-  const tel = document.getElementById("c-tel").value || "";
-  const dir = document.getElementById("c-dir").value || "";
-  const lista = carrito.map(p => `- ${p.nombre} [${p.pais} | SKU ${p.sku} | ${p.precio}]`).join("\n");
-  const msg = `NUEVO PEDIDO DROPSHIPPING VITALMIND:\nCliente: ${nom}\nTel: ${tel}\nDirección: ${dir}\nProductos:\n${lista}`;
-  window.open("https://wa.me" + encodeURIComponent(msg), "_blank");
+function abrirModalCarrito() {
+  const m = document.getElementById("modal-carrito"); if (!m) return;
+  const total = CARRITO.reduce((s, i) => s + i.precio * i.qty, 0);
+  document.getElementById("cart-items").innerHTML = CARRITO.map(i => `<div style="display:flex;justify-content:space-between;padding:8px 0"><span>${esc(i.nombre)} (x${i.qty})</span><strong>$${(i.precio*i.qty).toFixed(2)}</strong></div>`).join("") + `<div style="text-align:right;font-size:1.2rem;margin-top:8px">Total: <strong style="color:#34d399">$${total.toFixed(2)} USD</strong></div>`;
+  m.style.display = "flex";
 }
-function volverInicio() {
-  document.getElementById("vista-home").style.display = "block";
-  document.getElementById("vista-catalogo").style.display = "none";
-  document.getElementById("vista-detalle").style.display = "none";
-  document.getElementById("vista-landing-eb").style.display = "none";
-  window.scrollTo(0,0);
+function cerrarModalCarrito() { const m = document.getElementById("modal-carrito"); if (m) m.style.display = "none"; }
+function confirmarPedidoContraEntrega(ev) {
+  ev.preventDefault();
+  const n = esc(document.getElementById("ord-nombre").value.trim()), t = esc(document.getElementById("ord-tel").value.trim()), e = esc(document.getElementById("ord-estado").value), c = esc(document.getElementById("ord-ciudad").value), d = esc(document.getElementById("ord-dir").value.trim());
+  if (!n || !t || !e || !c || !d || !CARRITO.length) return alert("Completa todos los datos.");
+  const it = CARRITO[0], txt = `*PEDIDO CONTRA ENTREGA — VITALMIND DIGITAL*\n• Producto: ${it.nombre} (${it.sku})\n• Total al recibir: $${(it.precio*it.qty).toFixed(2)} USD\n• Cliente: ${n} | Tel: ${t}\n• Ubicación: ${e} - ${c}\n• Dirección: ${d}`;
+  window.open(`https://wa.me{WA_CONSULTAS}?text=${encodeURIComponent(txt)}`, "_blank", "noopener,noreferrer");
+  cerrarModalCarrito();
 }
+document.addEventListener("DOMContentLoaded", iniciarTienda);
