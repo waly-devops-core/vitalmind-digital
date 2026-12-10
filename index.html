@@ -3,59 +3,106 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>VitalMind Digital — Bienestar Inteligente, Tienda & Academia</title>
-  <link rel="stylesheet" href="styles.css">
+  <title>VitalMind Digital — Bienestar Inteligente, Salud y Tecnología</title>
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
   <header class="top">
     <div class="wrap nav">
-      <a href="./" class="logo"><strong>VitalMind Digital</strong></a>
+      <a href="./" class="logo" style="display:flex;align-items:center;gap:10px">
+        <img src="assets/logo.png" alt="VitalMind Digital" style="height:42px;width:auto;border-radius:8px" onerror="this.style.display='none'">
+        <strong>VitalMind Digital</strong>
+      </a>
       <nav class="menu">
-        <a href="./" onclick="renderCatalogo('');return false">Inicio</a>
+        <a href="./">Inicio</a>
         <div class="drop">
-          <button class="drop-btn" onclick="renderCatalogo('Dropi')">🛍️ Dropi ▾</button>
-          <div class="drop-box" id="menu-dropi">
-            <a href="#catalogo" onclick="renderCatalogo('Dropi Venezuela');return false">🇻🇪 Dropi Venezuela</a>
-            <a href="#catalogo" onclick="renderCatalogo('Dropi Colombia');return false">🇨🇴 Dropi Colombia</a>
-            <a href="#catalogo" onclick="renderCatalogo('Dropi Chile');return false">🇨🇱 Dropi Chile</a>
-            <a href="#catalogo" onclick="renderCatalogo('Dropi');return false">🌍 Todos los Países Dropi</a>
-          </div>
-        </div>
-        <a href="#catalogo" onclick="renderCatalogo('Amazon');return false">📦 Amazon</a>
-        <div class="drop">
-          <button class="drop-btn" onclick="renderCatalogo('Hotmart')">📚 Hotmart ▾</button>
+          <button class="drop-btn">Productos Físicos ▾</button>
           <div class="drop-box">
-            <a href="#catalogo" onclick="renderCatalogo('Hotmart Productor');return false">✨ eBooks & Cursos Propios</a>
-            <a href="#catalogo" onclick="renderCatalogo('Hotmart Afiliados');return false">🤝 Recomendados Afiliados</a>
+            <a href="?cat=Dropi Venezuela">🇻🇪 Dropi Venezuela</a>
+            <a href="?cat=Dropi Colombia">🇨🇴 Dropi Colombia</a>
+            <a href="?cat=Dropi Chile">🇨🇱 Dropi Chile</a>
+            <a href="?cat=Dropi">🌍 Todos los Países Dropi</a>
+            <a href="?cat=Amazon">📦 Amazon</a>
           </div>
         </div>
-        <a href="#catalogo" onclick="renderCatalogo('Komvii');return false">🎓 Komvii</a>
+        <div class="drop">
+          <button class="drop-btn">Productos Digitales ▾</button>
+          <div class="drop-box">
+            <a href="?cat=Hotmart Productor">✨ Hotmart — eBooks Propios</a>
+            <a href="?cat=Hotmart Afiliados">🤝 Hotmart — Afiliados</a>
+            <a href="?cat=Komvii">🎓 Komvii Academia</a>
+          </div>
+        </div>
+        <a href="#nosotros">Nosotros</a>
         <button class="btn btn-pri" onclick="abrirModalCarrito()">🛒 Carrito (<span id="cart-count">0</span>)</button>
       </nav>
     </div>
   </header>
 
-  <main id="vista-principal" class="wrap" style="padding:28px 18px">
-    <section class="hero box" style="text-align:center;margin-bottom:28px">
-      <h1>Bienestar Inteligente, Salud y Productos Verificados</h1>
-      <p style="color:var(--mut);max-width:720px;margin:10px auto 20px">Compra productos físicos con <strong>pago contra entrega</strong> o accede al instante a nuestras guías digitales, cursos y academia en Hotmart y Komvii.</p>
-      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-        <button class="btn btn-pri" onclick="renderCatalogo('Dropi')">🛍️ Tienda Dropi</button>
-        <button class="btn btn-gold" onclick="renderCatalogo('Hotmart')">📚 Hotmart</button>
-        <button class="btn btn-out" onclick="renderCatalogo('Komvii')">🎓 Komvii</button>
-        <button class="btn btn-out" onclick="renderCatalogo('Amazon')">📦 Amazon</button>
-        <button class="btn btn-out" onclick="renderCatalogo('')">🔎 Ver Todo</button>
+  <main id="vista-inicio">
+    <section class="wrap" style="padding:28px 18px">
+      <div class="box hero" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:26px;align-items:center">
+        <div>
+          <span class="badge" style="margin-bottom:12px">BIENESTAR INTEGRAL + INTELIGENCIA ARTIFICIAL</span>
+          <h1>Transforma tu vida con bienestar digital inteligente</h1>
+          <p style="color:var(--mut);margin:14px 0 22px">En <strong>VitalMind Digital</strong> fusionamos ciencia, salud, nutrición y tecnología para ofrecerte soluciones reales: productos físicos verificados con pago contra entrega y guías digitales de alto impacto.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <a href="?cat=Dropi" class="btn btn-pri">🛍️ Tienda Dropi</a>
+            <a href="?cat=Hotmart" class="btn btn-gold">📚 Hotmart</a>
+            <a href="?cat=Komvii" class="btn btn-out">🎓 Komvii</a>
+            <a href="?cat=Amazon" class="btn btn-out">📦 Amazon</a>
+          </div>
+        </div>
+        <div>
+          <img src="assets/portada.png" alt="VitalMind Digital Portada" style="width:100%;border-radius:16px;box-shadow:0 16px 36px rgba(0,0,0,.5)">
+        </div>
       </div>
     </section>
 
-    <section id="catalogo">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px">
-        <h2 id="titulo-catalogo">Catálogo VitalMind Digital</h2>
-        <div id="filtros-dinamicos" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+    <section id="nosotros" class="wrap" style="padding:10px 18px 28px">
+      <div class="grid">
+        <div class="box">
+          <h3>🎯 Nuestra Misión</h3>
+          <p style="color:var(--mut);margin-top:8px">Empoderar tu salud, bienestar físico, mental y crecimiento profesional mediante herramientas digitales prácticas y productos seleccionados bajo estrictos estándares de calidad.</p>
+        </div>
+        <div class="box">
+          <h3>🔭 Nuestra Visión</h3>
+          <p style="color:var(--mut);margin-top:8px">Ser el ecosistema de referencia en bienestar inteligente en Latinoamérica, integrando comercio electrónico confiable con educación digital impulsada por Inteligencia Artificial.</p>
+        </div>
+        <div class="box">
+          <h3>🛡️ Compra Segura y Verificada</h3>
+          <p style="color:var(--mut);margin-top:8px">Productos físicos con envío nacional y pago contra entrega en tu puerta, además de acceso inmediato a nuestros eBooks y programas en Hotmart y Komvii.</p>
+        </div>
       </div>
-      <div id="grid-productos-fisicos" class="grid"></div>
+    </section>
+
+    <section class="wrap" style="padding:10px 18px 28px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+        <h2>🔥 Productos Más Vendidos</h2>
+        <a href="?cat=Dropi" class="btn btn-out">Ver Catálogo Completo →</a>
+      </div>
+      <div id="grid-destacados" class="grid"></div>
+    </section>
+
+    <section class="wrap" style="padding:10px 18px 42px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+        <h2>📚 Nuestros eBooks y Guías Digitales Propios</h2>
+        <a href="?cat=Hotmart" class="btn btn-gold">Explorar Biblioteca Digital →</a>
+      </div>
+      <div id="grid-ebooks-propios" class="grid"></div>
     </section>
   </main>
+
+  <section id="vista-catalogo" class="wrap" style="display:none;padding:28px 18px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px">
+      <div>
+        <a href="./" class="btn btn-out" style="margin-bottom:10px">← Volver a Inicio</a>
+        <h1 id="titulo-catalogo">Catálogo</h1>
+      </div>
+      <div id="filtros-dinamicos" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+    </div>
+    <div id="grid-catalogo" class="grid"></div>
+  </section>
 
   <section id="vista-landing-producto" style="display:none"></section>
 
@@ -71,12 +118,12 @@
         <input id="ord-tel" class="inp" placeholder="Teléfono / WhatsApp (ej. 0412...)" required>
         <select id="ord-estado" class="inp" required></select>
         <select id="ord-ciudad" class="inp" required><option value="">Ciudad...</option></select>
-        <textarea id="ord-dir" class="inp" rows="2" placeholder="Dirección exacta de entrega y punto de referencia" required></textarea>
-        <button type="submit" class="btn btn-pri" style="padding:14px;font-size:1.05rem">✅ Confirmar Pedido (Pagas al recibir)</button>
+        <textarea id="ord-dir" class="inp" rows="2" placeholder="Dirección exacta de entrega y referencia" required></textarea>
+        <button type="submit" class="btn btn-pri" style="padding:14px">✅ Confirmar Pedido (Pagas al recibir)</button>
       </form>
     </div>
   </div>
 
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
