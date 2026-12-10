@@ -6,28 +6,43 @@ const norm = s => String(s || "").toLowerCase().trim();
 
 async function iniciarTienda() {
   try { const r = await fetch("./productos.json?v=" + Date.now()); CATALOGO = r.ok ? await r.json() : []; } catch(e) { CATALOGO = []; }
-  actualizarBadge(); poblarEstados();
+  actualizarBadge(); poblarEstados(); poblarFiltrosDinamicos();
   const id = new URLSearchParams(location.search).get("producto");
   const p = id && CATALOGO.find(x => norm(x.id) === norm(id));
   p ? mostrarLanding(p) : renderCatalogo("");
 }
 
+function poblarFiltrosDinamicos() {
+  const cont = document.getElementById("filtros-dinamicos"); if (!cont) return;
+  const cats = [...new Set(CATALOGO.map(p => p.cat).filter(Boolean))];
+  cont.innerHTML = `<button class="btn btn-out" onclick="renderCatalogo('')">Todos (${CATALOGO.length})</button>` +
+    cats.map(c => `<button class="btn btn-out" onclick="renderCatalogo('${esc(c)}')">${esc(c)}</button>`).join("");
+}
+
 function renderCatalogo(filtro) {
-  const vl = document.getElementById("vista-landing-producto"), vh = document.getElementById("vista-principal"), g = document.getElementById("grid-productos-fisicos") || document.getElementById("catalog-grid");
+  const vl = document.getElementById("vista-landing-producto"), vh = document.getElementById("vista-principal"), g = document.getElementById("grid-productos-fisicos"), tit = document.getElementById("titulo-catalogo");
   if (vl) vl.style.display = "none"; if (vh) vh.style.display = "block"; if (!g) return;
-  const list = CATALOGO.filter(p => !filtro || norm(p.cat) === norm(filtro));
-  g.innerHTML = list.length ? list.map(p => `<article class="card"><img src="${esc(p.img)}" alt="${esc(p.nombre)}" style="width:100%;height:220px;object-fit:cover;border-radius:10px"><span class="badge">${esc(p.cat)} · Stock ${esc(p.stock)}</span><h3>${esc(p.nombre)}</h3><p style="color:var(--mut);font-size:.9rem">${esc((p.desc||"").slice(0,100))}</p><div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><strong style="font-size:1.3rem;color:#34d399">$${Number(p.precio).toFixed(2)} USD</strong><a href="?producto=${encodeURIComponent(p.id)}" class="btn btn-pri">Ver Producto →</a></div></article>`).join("") : `<div class="box"><p>No hay productos cargados en esta categoría aún.</p></div>`;
+  if (tit) tit.innerText = filtro ? `Catálogo: ${filtro}` : "Catálogo VitalMind Digital";
+  const list = CATALOGO.filter(p => !filtro || norm(p.cat).includes(norm(filtro)));
+  g.innerHTML = list.length ? list.map(p => {
+    const ext = Boolean(p.url_externa);
+    const badge = ext ? `${esc(p.cat)} · Acceso Digital` : `${esc(p.cat)} · Stock ${esc(p.stock)}`;
+    const btn = ext ? "Acceder / Comprar →" : "Ver Oferta →";
+    const href = ext ? esc(p.url_externa) : `?producto=${encodeURIComponent(p.id)}`;
+    const tgt = ext ? `target="_blank" rel="noopener noreferrer"` : "";
+    return `<article class="card"><img src="${esc(p.img)}" alt="${esc(p.nombre)}" style="width:100%;height:220px;object-fit:cover;border-radius:10px"><span class="badge">${badge}</span><h3>${esc(p.nombre)}</h3><p style="color:var(--mut);font-size:.9rem">${esc((p.desc||"").slice(0,110))}</p><div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><strong style="font-size:1.3rem;color:#34d399">$${Number(p.precio).toFixed(2)} USD</strong><a href="${href}" ${tgt} class="btn btn-pri">${btn}</a></div></article>`;
+  }).join("") : `<div class="box"><p>No hay productos cargados en <strong>${esc(filtro)}</strong> aún.</p></div>`;
 }
 
 function mostrarLanding(p) {
   document.title = p.nombre + " — VitalMind Digital";
-  const vh = document.getElementById("vista-principal");
-  let vl = document.getElementById("vista-landing-producto");
-  if (!vl) { vl = document.createElement("section"); vl.id = "vista-landing-producto"; document.body.insertBefore(vl, document.body.firstChild.nextSibling); }
+  const vh = document.getElementById("vista-principal"), vl = document.getElementById("vista-landing-producto");
   if (vh) vh.style.display = "none";
-  vl.style.display = "block";
-  const msg = encodeURIComponent(`Hola VitalMind Digital, consulta sobre: ${p.nombre} (SKU: ${p.sku})`);
-  vl.innerHTML = `<div class="wrap" style="padding:28px 18px;max-width:1050px"><a href="./" class="btn btn-out" style="margin-bottom:18px;display:inline-block">← Volver al Catálogo</a><div class="box" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:26px"><div><img src="${esc(p.img)}" style="width:100%;border-radius:14px;max-height:420px;object-fit:cover"><div style="margin-top:10px"><span class="badge">✅ Stock: ${esc(p.stock)}</span> <span class="badge">🚚 ${esc(p.cat)}</span> <span class="badge">💵 Pago Contra Entrega</span></div></div><div><small style="color:var(--mut)">SKU: ${esc(p.sku)}</small><h1 style="margin:8px 0">${esc(p.nombre)}</h1><div style="font-size:2rem;font-weight:800;color:#34d399;margin:12px 0">$${Number(p.precio).toFixed(2)} USD</div><p style="line-height:1.6;white-space:pre-line;margin-bottom:20px">${esc(p.desc)}</p><button class="btn btn-pri" style="width:100%;padding:15px;font-size:1.1rem;margin-bottom:10px" onclick="comprarDirecto('${esc(p.id)}')">🛒 Comprar Ahora — Pago Contra Entrega</button><a href="https://wa.me{WA_CONSULTAS}?text=${msg}" target="_blank" rel="noopener noreferrer" class="btn btn-out" style="display:block;text-align:center">💬 Consultar por WhatsApp</a></div></div></div>`;
+  if (vl) {
+    vl.style.display = "block";
+    const msg = encodeURIComponent(`Hola VitalMind Digital, consulta sobre: ${p.nombre} (SKU: ${p.sku})`);
+    vl.innerHTML = `<div class="wrap" style="padding:28px 18px;max-width:1050px"><a href="./" class="btn btn-out" style="margin-bottom:18px;display:inline-block">← Volver al Catálogo</a><div class="box" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:26px"><div><img src="${esc(p.img)}" style="width:100%;border-radius:14px;max-height:420px;object-fit:cover"><div style="margin-top:10px"><span class="badge">✅ Stock: ${esc(p.stock)}</span> <span class="badge">🚚 ${esc(p.cat)}</span> <span class="badge">💵 Pago Contra Entrega</span></div></div><div><small style="color:var(--mut)">SKU: ${esc(p.sku)}</small><h1 style="margin:8px 0">${esc(p.nombre)}</h1><div style="font-size:2rem;font-weight:800;color:#34d399;margin:12px 0">$${Number(p.precio).toFixed(2)} USD</div><p style="line-height:1.6;white-space:pre-line;margin-bottom:20px">${esc(p.desc)}</p><button class="btn btn-pri" style="width:100%;padding:15px;font-size:1.1rem;margin-bottom:10px" onclick="comprarDirecto('${esc(p.id)}')">🛒 Comprar Ahora — Pago Contra Entrega</button><a href="https://wa.me{WA_CONSULTAS}?text=${msg}" target="_blank" rel="noopener noreferrer" class="btn btn-out" style="display:block;text-align:center">💬 Consultar por WhatsApp</a></div></div></div>`;
+  }
 }
 
 function comprarDirecto(id) {
